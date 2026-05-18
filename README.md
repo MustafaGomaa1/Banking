@@ -34,3 +34,73 @@ Before running the project locally, ensure you have the following installed:
    ```bash
    git clone [https://github.com/MustafaGomaa1/Banking.git](https://github.com/MustafaGomaa1/Banking.git)
    cd Banking
+
+```
+
+2. **Configure Database Connection:**
+Open `src/main/resources/application.properties` (or `application.yml`) and update the database credentials to match your local setup:
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/banking_db?useSSL=false&serverTimezone=UTC
+spring.datasource.username=your_mysql_username
+spring.datasource.password=your_mysql_password
+
+# JPA Properties
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQLDialect
+
+```
+
+
+3. **Build the Application:**
+```bash
+mvn clean install
+
+```
+
+
+4. **Run the Application:**
+```bash
+mvn spring-boot:run
+
+```
+
+
+The server will start by default on `http://localhost:8080`.
+
+## 🛣️ API Endpoints (Quick Reference)
+
+### Authentication
+
+* `POST /api/auth/register` - Register a new banking customer.
+* `POST /api/auth/login` - Authenticate customer and receive a JWT token.
+
+### Accounts
+
+* `POST /api/accounts` - Create a new bank account (Requires JWT token).
+* `GET /api/accounts/{accountNumber}` - Fetch details of a specific account.
+* `GET /api/accounts/balance` - Check current balance.
+
+### Transactions
+
+* `POST /api/transactions/deposit` - Deposit money into an account.
+* `POST /api/transactions/withdraw` - Withdraw money from an account.
+* `POST /api/transactions/transfer` - Transfer funds to another account.
+* `GET /api/transactions/history/{accountNumber}` - Retrieve transaction history/statements.
+
+## 🔒 Security Implementation
+
+* **Stateless Authentication:** All protected endpoints require an `Authorization` header with a valid `Bearer <JWT_TOKEN>`.
+* **Transactional Integrity:** Financial transfers leverage Spring's `@Transactional` annotation to guarantee ACID compliance—ensuring money is never lost or duplicated during server failures.
+
+## 👥 Contributing
+
+Contributions, issues, and feature requests are welcome! Feel free to check the [issues page](https://www.google.com/search?q=https://github.com/MustafaGomaa1/Banking/issues) if you want to contribute.
+
+## 📄 License
+
+This project is licensed under the MIT License.
+
+```
+
+```
