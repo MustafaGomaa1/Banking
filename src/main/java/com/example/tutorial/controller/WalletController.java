@@ -1,34 +1,28 @@
 package com.example.tutorial.controller;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.example.tutorial.dto.account.AccountRequest;
-import com.example.tutorial.dto.account.AccountResponse;
 import com.example.tutorial.dto.transactions.TransactionRequest;
 import com.example.tutorial.dto.transactions.TransactionResponse;
+import com.example.tutorial.model.pageable.PageableTransaction;
 import com.example.tutorial.service.WalletService;
 
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/v1/wallet")
+@RequestMapping("/api/transactions")
 @RequiredArgsConstructor
 public class WalletController {
 
     private final WalletService walletService;
-
-    @PostMapping("/account/new")
-    public ResponseEntity<AccountResponse> createAccount(@RequestBody AccountRequest request,
-            @AuthenticationPrincipal UserDetails userDetails) {
-        return new ResponseEntity<>(walletService.createAccount(request, userDetails), HttpStatus.CREATED);
-    }
 
     @PostMapping("/transfer")
     public ResponseEntity<TransactionResponse> transferMony(@RequestBody TransactionRequest request,
@@ -46,4 +40,12 @@ public class WalletController {
             @AuthenticationPrincipal UserDetails userDetails) {
         return ResponseEntity.ok(walletService.withdrawal(request, userDetails));
     }
+
+    @GetMapping("/history/sender")
+    public ResponseEntity<PageableTransaction> transactionHistory(@AuthenticationPrincipal UserDetails userDetails,
+            @RequestParam(name = "pageNo", defaultValue = "0", required = true) int pageNo,
+            @RequestParam(name = "pageSize", defaultValue = "10", required = true) int pageSize) {
+        return ResponseEntity.ok(walletService.transactionHistory(userDetails, pageNo, pageSize));
+    }
+
 }
