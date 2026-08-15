@@ -1,7 +1,5 @@
 package com.example.tutorial.service;
 
-import org.springframework.mail.MailSender;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -27,7 +25,7 @@ public class AuthService {
         private final JwtService jwtService;
         private final PasswordEncoder passwordEncoder;
         private final AuthenticationManager authManager;
-        private final MailSender mailSender;
+        private final MailService mailService;
 
         @SuppressWarnings("null")
         public RegisterResponse register(RegisterRequest request) {
@@ -40,11 +38,8 @@ public class AuthService {
                                 .build();
                 userRepository.save(user);
                 String jwtToken = jwtService.generateToken(user);
-                SimpleMailMessage message = new SimpleMailMessage();
-                message.setSubject("Register Success");
-                message.setText("Congratulation For Register on our Site");
-                message.setTo(user.getEmail());
-                mailSender.send(message);
+                mailService.sendMailNotification(user.getEmail(), "Congratulation For Register on our Site",
+                                "Register Successfully");
                 return RegisterResponse.builder()
                                 .fullName(user.getFullName())
                                 .message("User Registered Successfully token : " + jwtToken)
@@ -57,11 +52,7 @@ public class AuthService {
                 UserModel user = userRepository.findByUsername(request.getUsername())
                                 .orElseThrow(() -> new UsernameNotFoundException("User Not Found"));
                 String jwtToken = jwtService.generateToken(user);
-                SimpleMailMessage message = new SimpleMailMessage();
-                message.setSubject("Login Alert");
-                message.setText("New Login On Your Account");
-                message.setTo(user.getEmail());
-                mailSender.send(message);
+                mailService.sendMailNotification(user.getEmail(), "New Login On Your Account", "Login Successfully");
                 return AuthResponse.builder()
                                 .message("Login Successfully Token : " + jwtToken)
                                 .build();
