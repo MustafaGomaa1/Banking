@@ -29,89 +29,89 @@ import com.example.tutorial.repository.UserRepository;
 
 @ExtendWith(MockitoExtension.class)
 public class WalletServiceTest {
-    @Mock
-    private AccountRepository accountRepository;
-    @Mock
-    private TransactionRepository transactionRepository;
-    @Mock
-    private UserRepository userRepository;
+        @Mock
+        private AccountRepository accountRepository;
+        @Mock
+        private TransactionRepository transactionRepository;
+        @Mock
+        private UserRepository userRepository;
 
-    @InjectMocks
-    private WalletService walletService;
+        @InjectMocks
+        private WalletService walletService;
 
-    UserDetails userDetails = User.builder()
-            .username("senderUN")
-            .password("password")
-            .authorities("ROLE_USER")
-            .build();
-    UserModel senderModel = UserModel.builder()
-            .id(UUID.randomUUID())
-            .email("sender@email.com")
-            .fullName("sender")
-            .password("password")
-            .role(Role.USER)
-            .username("senderUN")
-            .build();
+        UserDetails userDetails = User.builder()
+                        .username("senderUN")
+                        .password("password")
+                        .authorities("ROLE_USER")
+                        .build();
+        UserModel senderModel = UserModel.builder()
+                        .id(UUID.randomUUID())
+                        .email("sender@email.com")
+                        .fullName("sender")
+                        .password("password")
+                        .role(Role.USER)
+                        .username("senderUN")
+                        .build();
 
-    UserModel receiverModel = UserModel.builder()
-            .id(UUID.randomUUID())
-            .email("receiver@email.com")
-            .fullName("receiver")
-            .password("password")
-            .role(Role.USER)
-            .username("senderUN")
-            .build();
+        UserModel receiverModel = UserModel.builder()
+                        .id(UUID.randomUUID())
+                        .email("receiver@email.com")
+                        .fullName("receiver")
+                        .password("password")
+                        .role(Role.USER)
+                        .username("senderUN")
+                        .build();
 
-    Account senderAccount = Account.builder()
-            .id(UUID.randomUUID())
-            .balance(BigDecimal.valueOf(1000))
-            .currency(Currency.EGP)
-            .status(Status.ACTIVE)
-            .version(1)
-            .createAt(LocalDateTime.now())
-            .userModel(senderModel)
-            .build();
+        Account senderAccount = Account.builder()
+                        .id(UUID.randomUUID())
+                        .balance(BigDecimal.valueOf(1000))
+                        .currency(Currency.EGP)
+                        .status(Status.ACTIVE)
+                        .version(1)
+                        .createAt(LocalDateTime.now())
+                        .userModel(senderModel)
+                        .build();
 
-    Account receiverAccount = Account.builder()
-            .id(UUID.randomUUID())
-            .balance(BigDecimal.valueOf(1000))
-            .currency(Currency.EGP)
-            .status(Status.ACTIVE)
-            .version(1)
-            .createAt(LocalDateTime.now())
-            .userModel(receiverModel)
-            .build();
+        Account receiverAccount = Account.builder()
+                        .id(UUID.randomUUID())
+                        .balance(BigDecimal.valueOf(1000))
+                        .currency(Currency.EGP)
+                        .status(Status.ACTIVE)
+                        .version(1)
+                        .createAt(LocalDateTime.now())
+                        .userModel(receiverModel)
+                        .build();
 
-    @Test
-    public void Successfully_AccountDetails_ReturnAccountDetails() {
-        when(userRepository.findByUsername(userDetails.getUsername())).thenReturn(Optional.of(senderModel));
-        when(accountRepository.findByUserModel(senderModel)).thenReturn(Optional.of(senderAccount));
+        @Test
+        public void Successfully_AccountDetails_ReturnAccountDetails() {
+                when(userRepository.findByUsername(userDetails.getUsername())).thenReturn(Optional.of(senderModel));
+                when(accountRepository.findByUserModel(senderModel)).thenReturn(Optional.of(senderAccount));
 
-        AccountDetails details = walletService.accountDetails(userDetails);
+                AccountDetails details = walletService.accountDetails(userDetails);
 
-        assertNotNull(details);
-        assertEquals(senderAccount.getBalance(), details.getBalance());
-        assertEquals(Currency.EGP, details.getCurrency()); // Fix type comparison
-        assertEquals(senderModel.getFullName(), details.getFullName());
-        assertEquals(Status.ACTIVE, details.getStatus());
+                assertNotNull(details);
+                assertEquals(senderAccount.getBalance(), details.getBalance());
+                assertEquals(Currency.EGP, details.getCurrency()); // Fix type comparison
+                assertEquals(senderModel.getFullName(), details.getFullName());
+                assertEquals(Status.ACTIVE, details.getStatus());
 
-        verify(userRepository).findByUsername(userDetails.getUsername());
-        verify(accountRepository).findByUserModel(senderModel);
-    }
+                verify(userRepository).findByUsername(userDetails.getUsername());
+                verify(accountRepository).findByUserModel(senderModel);
+        }
 
-    @Test
-    public void ThrowException_User() {
-        when(userRepository.findByUsername(userDetails.getUsername())).thenReturn(Optional.empty());
+        @Test
+        public void ThrowException_User() {
+                when(userRepository.findByUsername(userDetails.getUsername())).thenReturn(Optional.empty());
 
-        assertThrows(UsernameNotFoundException.class, () -> walletService.accountDetails(userDetails));
-        // verify(accountRepository, never()).findByUserModel(any());
-    }
+                assertThrows(UsernameNotFoundException.class, () -> walletService.accountDetails(userDetails));
+                // verify(accountRepository, never()).findByUserModel(any());
+        }
 
-    @Test
-    public void ThrowException_Account() {
-        when(userRepository.findByUsername(userDetails.getUsername())).thenReturn(Optional.of(senderModel));
-        when(accountRepository.findByUserModel(senderModel)).thenReturn(Optional.empty());
-        assertThrows(UsernameNotFoundException.class, () -> walletService.accountDetails(userDetails));
-        // verify(accountRepository, never()).findByUserModel(any());
-    }
+        @Test
+        public void ThrowException_Account() {
+                when(userRepository.findByUsername(userDetails.getUsername())).thenReturn(Optional.of(senderModel));
+                when(accountRepository.findByUserModel(senderModel)).thenReturn(Optional.empty());
+                assertThrows(UsernameNotFoundException.class, () -> walletService.accountDetails(userDetails));
+                // verify(accountRepository, never()).findByUserModel(any());
+        }
 }

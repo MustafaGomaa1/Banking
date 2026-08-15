@@ -34,6 +34,7 @@ public class JwtService {
                 .compact();
     }
 
+    @SuppressWarnings("null")
     public String extractUsername(String token) {
         return extractClaims(token, Claims::getSubject);
     }
@@ -47,6 +48,7 @@ public class JwtService {
         return extractDate(token).before(new Date());
     }
 
+    @SuppressWarnings("null")
     private Date extractDate(String token) {
         return extractClaims(token, Claims::getExpiration);
     }
