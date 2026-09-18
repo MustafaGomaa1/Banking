@@ -11,8 +11,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -37,7 +35,7 @@ public class AuthServiceTest {
         @Mock
         private AuthenticationManager authManager;
         @Mock
-        private JavaMailSender mailSender;
+        private MailService mailService;
 
         @InjectMocks
         private AuthService authService;
@@ -76,7 +74,8 @@ public class AuthServiceTest {
                                 response.getMessage());
 
                 verify(userRepository, times(1)).save(any(UserModel.class));
-                verify(mailSender, times(1)).send(any(SimpleMailMessage.class));
+                verify(mailService, times(1)).sendMailNotification(user.getEmail(),
+                                "Congratulation For Register on our Site", "Register Successfully");
         }
 
         @Test
@@ -86,7 +85,7 @@ public class AuthServiceTest {
                                 UsernameNotFoundException.class,
                                 () -> authService.login(authRequest));
                 org.junit.jupiter.api.Assertions.assertEquals(exception.getMessage(), "User Not Found");
-                verifyNoInteractions(jwtService, mailSender);
+                verifyNoInteractions(jwtService, mailService);
         }
 
         @SuppressWarnings("null")
@@ -101,7 +100,8 @@ public class AuthServiceTest {
                                 "Login Successfully Token : token");
 
                 verify(userRepository, times(1)).findByUsername(anyString());
-                verify(mailSender, times(1)).send(any(SimpleMailMessage.class));
+                verify(mailService, times(1)).sendMailNotification(user.getEmail(),
+                                "New Login On Your Account", "Login Successfully");
 
         }
 }
