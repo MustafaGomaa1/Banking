@@ -42,7 +42,7 @@ public class AuthService {
                                 "Register Successfully");
                 return RegisterResponse.builder()
                                 .fullName(user.getFullName())
-                                .message("User Registered Successfully token : " + jwtToken)
+                                .message(jwtToken)
                                 .build();
         }
 

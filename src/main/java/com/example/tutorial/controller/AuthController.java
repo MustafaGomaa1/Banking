@@ -1,5 +1,6 @@
 package com.example.tutorial.controller;
 
+import org.springframework.http.HttpCookie;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
@@ -41,7 +42,14 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<RegisterResponse> register(@RequestBody RegisterRequest request) {
-        return ResponseEntity.ok(authService.register(request));
+        RegisterResponse response = authService.register(request);
+        ResponseCookie cookie =ResponseCookie.from("access-token",response.getMessage())
+                .httpOnly(true)
+                .maxAge(Duration.ofMinutes(15))
+                .secure(true)
+                .sameSite("Strict")
+                .build();
+        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE,cookie.toString()).body(response);
     }
 
 }
