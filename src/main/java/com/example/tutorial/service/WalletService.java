@@ -3,6 +3,9 @@ package com.example.tutorial.service;
 import java.time.Instant;
 import java.time.LocalDateTime;
 
+import com.example.tutorial.exception.custome.AccountNotFoundException;
+import com.example.tutorial.exception.custome.AmountNotEnoughException;
+import com.example.tutorial.exception.custome.DuplicateTransactionException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -44,7 +47,7 @@ public class WalletService {
                 UserModel user = userRepository.findByUsername(userDetails.getUsername())
                                 .orElseThrow(() -> new UsernameNotFoundException("UserNotFound"));
                 Account account = accountRepository.findByUserModel(user)
-                                .orElseThrow(() -> new UsernameNotFoundException("UserNotFound"));
+                                .orElseThrow(() -> new AccountNotFoundException("User Didn't Have Account Yet!"));
                 return AccountDetails.builder()
                                 .fullName(user.getFullName())
                                 .balance(account.getBalance())
@@ -56,7 +59,7 @@ public class WalletService {
         @SuppressWarnings("null")
         public AccountResponse createAccount(AccountRequest request, UserDetails userDetails) {
                 final LocalDateTime createAt = LocalDateTime.now();
-                UserModel user = userRepository.findByUsername(userDetails.getUsername()).get();
+                UserModel user = userRepository.findByUsername(userDetails.getUsername()).orElseThrow(()-> new UsernameNotFoundException("User Isn't Exists!"));
                 Account account = Account.builder()
                                 .balance(request.getBalance())
                                 .currency(request.getCurrency())
@@ -74,20 +77,20 @@ public class WalletService {
         @Retryable(retryFor = {
                         ObjectOptimisticLockingFailureException.class }, maxAttempts = 3, backoff = @Backoff(delay = 100))
         @Transactional
-        public TransactionResponse transferMony(TransactionRequest request, UserDetails userDetails) {
+        public TransactionResponse transferMoney(TransactionRequest request, UserDetails userDetails) {
                 transactionRepository.findByIdempotencyKey(request.getIdempotencyKey()).ifPresent(existTx -> {
-                        throw new IllegalStateException("Duplicate transaction request");
+                        throw new DuplicateTransactionException("Duplicate transaction request");
                 });
                 UserModel receiver = userRepository.findByEmail(request.getReceiverEmail())
                                 .orElseThrow(() -> new UsernameNotFoundException("Receiver Email is not found"));
                 UserModel sender = userRepository.findByUsername(userDetails.getUsername())
                                 .orElseThrow(() -> new UsernameNotFoundException("something went wrong"));
                 Account receiverAccount = accountRepository.findByUserModel(receiver)
-                                .orElseThrow(() -> new IllegalStateException("Receiver account not found"));
+                                .orElseThrow(() -> new AccountNotFoundException("Receiver account not found"));
                 Account senderAccount = accountRepository.findByUserModel(sender)
-                                .orElseThrow(() -> new IllegalStateException("Sender account not found"));
+                                .orElseThrow(() -> new AccountNotFoundException("Sender account not found"));
                 if (senderAccount.getBalance().compareTo(request.getAmount()) < 0) {
-                        throw new IllegalStateException("You don't have enough Cache to complete the process");
+                        throw new IllegalStateException("You don't have enough Amount to complete the Transaction");
                 }
                 receiverAccount.setBalance(receiverAccount.getBalance().add(request.getAmount()));
                 senderAccount.setBalance(senderAccount.getBalance().subtract(request.getAmount()));
@@ -121,8 +124,8 @@ public class WalletService {
                 UserModel user = userRepository.findByUsername(userDetails.getUsername())
                                 .orElseThrow(() -> new UsernameNotFoundException("user not found"));
                 Account account = accountRepository.findByUserModel(user)
-                                .orElseThrow(() -> new UsernameNotFoundException("Account not found"));
-                account.getBalance().add(request.getAmount());
+                                .orElseThrow(() -> new AccountNotFoundException("Account not found"));
+                account.setBalance(account.getBalance().add(request.getAmount()));
                 accountRepository.save(account);
                 Transaction transaction = Transaction.builder()
                                 .sender(null)
@@ -151,10 +154,10 @@ public class WalletService {
                 UserModel user = userRepository.findByUsername(userDetails.getUsername())
                                 .orElseThrow(() -> new UsernameNotFoundException("user not found"));
                 Account account = accountRepository.findByUserModel(user)
-                                .orElseThrow(() -> new UsernameNotFoundException("Account not found"));
+                                .orElseThrow(() -> new AccountNotFoundException("Account not found"));
                 if (account.getBalance().compareTo(request.getAmount()) < 0)
-                        throw new IllegalStateException("Unable To Complete the Process");
-                account.getBalance().subtract(request.getAmount());
+                        throw new AmountNotEnoughException("Unable To Complete the Process");
+                account.setBalance(account.getBalance().subtract(request.getAmount()));
                 accountRepository.save(account);
                 Transaction transaction = Transaction.builder()
                                 .sender(account)
@@ -178,7 +181,7 @@ public class WalletService {
                 UserModel user = userRepository.findByUsername(userDetails.getUsername())
                                 .orElseThrow(() -> new UsernameNotFoundException("UserNotFound"));
                 Account account = accountRepository.findByUserModel(user)
-                                .orElseThrow(() -> new UsernameNotFoundException("UserNotFound"));
+                                .orElseThrow(() -> new AccountNotFoundException("Account Not Found"));
                 Pageable pageable = PageRequest.of(pageNo, pageSize);
                 Page<TransactionResponse> transactions = transactionRepository.findBySender(account, pageable)
                                 .map(transaction -> TransactionResponse.builder()

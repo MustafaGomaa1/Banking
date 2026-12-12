@@ -27,7 +27,7 @@ public class WalletController {
     @PostMapping("/transfer")
     public ResponseEntity<TransactionResponse> transferMony(@RequestBody TransactionRequest request,
             @AuthenticationPrincipal UserDetails userDetails) {
-        return ResponseEntity.ok(walletService.transferMony(request, userDetails));
+        return ResponseEntity.ok(walletService.transferMoney(request, userDetails));
     }
 
     @PostMapping("/deposit")

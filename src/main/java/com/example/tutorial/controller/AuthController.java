@@ -1,5 +1,7 @@
 package com.example.tutorial.controller;
 
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -14,6 +16,8 @@ import com.example.tutorial.service.AuthService;
 
 import lombok.RequiredArgsConstructor;
 
+import java.time.Duration;
+
 @RestController
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
@@ -23,7 +27,17 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> authentication(@RequestBody AuthRequest request) {
-        return ResponseEntity.ok(authService.login(request));
+        AuthResponse response = authService.login(request);
+
+        //return ResponseEntity.ok().header(HttpHeaders.AUTHORIZATION,"Bearer "+response.getMessage()).body(response);
+        ResponseCookie cookie = ResponseCookie.from("access-token",response.getMessage())
+                .httpOnly(true)
+                .secure(true)
+                .sameSite("Strict")
+                .path("/")
+                .maxAge(Duration.ofMinutes(15))
+                .build();
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/register")

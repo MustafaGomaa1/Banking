@@ -54,7 +54,7 @@ public class AuthService {
                 String jwtToken = jwtService.generateToken(user);
                 mailService.sendMailNotification(user.getEmail(), "New Login On Your Account", "Login Successfully");
                 return AuthResponse.builder()
-                                .message("Login Successfully Token : " + jwtToken)
+                                .message(jwtToken)
                                 .build();
         }
 }
