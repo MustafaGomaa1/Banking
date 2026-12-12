@@ -11,6 +11,9 @@ import com.example.tutorial.model.Account;
 import com.example.tutorial.model.Transaction;
 
 public interface TransactionRepository extends JpaRepository<Transaction, UUID> {
+
+
+
     Page<Transaction> findBySender(Account sender, Pageable pageable);
 
     Page<Transaction> findByReceiver(Account receiver, Pageable pageable);

@@ -60,9 +60,9 @@ public class ApplicationConfig {
                                 .bearerFormat("JWT")));
     }
 
-    @Bean
+    // @Bean
 
-    public LoggingConfig loggingConfig() {
-        return new LoggingConfig();
-    }
+    // public LoggingConfig loggingConfig() {
+    // return new LoggingConfig();
+    // }
 }
