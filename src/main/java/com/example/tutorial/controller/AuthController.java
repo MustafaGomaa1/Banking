@@ -1,5 +1,6 @@
 package com.example.tutorial.controller;
 
+import jakarta.validation.Valid;
 import org.springframework.http.HttpCookie;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
@@ -27,7 +28,7 @@ public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> authentication(@RequestBody AuthRequest request) {
+    public ResponseEntity<AuthResponse> authentication(@Valid @RequestBody AuthRequest request) {
         AuthResponse response = authService.login(request);
 
         //return ResponseEntity.ok().header(HttpHeaders.AUTHORIZATION,"Bearer "+response.getMessage()).body(response);
@@ -41,7 +42,7 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<RegisterResponse> register(@RequestBody RegisterRequest request) {
+    public ResponseEntity<RegisterResponse> register(@Valid @RequestBody RegisterRequest request) {
         RegisterResponse response = authService.register(request);
         ResponseCookie cookie =ResponseCookie.from("access-token",response.getMessage())
                 .httpOnly(true)

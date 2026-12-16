@@ -120,6 +120,8 @@ public class WalletService {
                         ObjectOptimisticLockingFailureException.class }, maxAttempts = 3, backoff = @Backoff(delay = 100))
         @Transactional
         public TransactionResponse deposit(UserDetails userDetails, TransactionRequest request) {
+                transactionRepository.findByIdempotencyKey(request.getIdempotencyKey())
+                        .ifPresent(existTs ->{throw  new DuplicateTransactionException("Transaction Already Requested."); } );
                 Instant createAt = Instant.now();
                 UserModel user = userRepository.findByUsername(userDetails.getUsername())
                                 .orElseThrow(() -> new UsernameNotFoundException("user not found"));
@@ -150,6 +152,9 @@ public class WalletService {
         @Retryable(retryFor = {
                         ObjectOptimisticLockingFailureException.class }, maxAttempts = 3, backoff = @Backoff(delay = 100))
         public TransactionResponse withdrawal(TransactionRequest request, UserDetails userDetails) {
+                transactionRepository.findByIdempotencyKey(request.getIdempotencyKey()).ifPresent(existTrans->{
+                        throw new DuplicateTransactionException("Transaction Already Registered");
+                });
                 Instant createAt = Instant.now();
                 UserModel user = userRepository.findByUsername(userDetails.getUsername())
                                 .orElseThrow(() -> new UsernameNotFoundException("user not found"));

@@ -1,5 +1,6 @@
 package com.example.tutorial.controller;
 
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -25,18 +26,19 @@ public class WalletController {
     private final WalletService walletService;
 
     @PostMapping("/transfer")
-    public ResponseEntity<TransactionResponse> transferMony(@RequestBody TransactionRequest request,
+    public ResponseEntity<TransactionResponse> transferMoney(@Valid @RequestBody TransactionRequest request,
             @AuthenticationPrincipal UserDetails userDetails) {
         return ResponseEntity.ok(walletService.transferMoney(request, userDetails));
     }
 
     @PostMapping("/deposit")
-    public ResponseEntity<TransactionResponse> deposit(@RequestBody TransactionRequest request,
+    public ResponseEntity<TransactionResponse> deposit(@Valid@RequestBody TransactionRequest request,
             @AuthenticationPrincipal UserDetails userDetails) {
         return ResponseEntity.ok(walletService.deposit(userDetails, request));
     }
 
-    public ResponseEntity<TransactionResponse> withdrawal(@RequestBody TransactionRequest request,
+    @PostMapping("/withdrawal")
+    public ResponseEntity<TransactionResponse> withdrawal(@Valid @RequestBody TransactionRequest request,
             @AuthenticationPrincipal UserDetails userDetails) {
         return ResponseEntity.ok(walletService.withdrawal(request, userDetails));
     }
