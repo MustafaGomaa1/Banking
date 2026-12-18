@@ -8,10 +8,10 @@ import org.springframework.retry.annotation.EnableRetry;
 @SpringBootApplication
 @EnableAspectJAutoProxy
 @EnableRetry
-public class TutorialApplication {
+public class BankApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(TutorialApplication.class, args);
+		SpringApplication.run(BankApplication.class, args);
 	}
 
 }
