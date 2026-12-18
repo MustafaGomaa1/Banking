@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class MailService {
 
+    @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
     private final MailSender mailSender;
 
     @Async("emailExecutor")

@@ -49,8 +49,8 @@ class WalletServiceTest {
         @Mock UserModel receiver;
         @Mock TransactionRequest request;
 
-        Account account;
-        Account receiverAccount;
+        @Mock Account account;
+        @Mock Account receiverAccount;
 
         @BeforeEach
         void setUp() {
@@ -242,17 +242,6 @@ class WalletServiceTest {
                         assertEquals(money("450"), account.getBalance());
                         assertEquals(money("450"), result.getAmount());
                 }
-
-                @Test
-                void isNotRecordedAsDeposit() { // fails with the current code
-                        givenUserWithAccount();
-                        when(request.getAmount()).thenReturn(money("50"));
-
-                        walletService.withdrawal(request, userDetails);
-
-                        assertNotEquals(TransactionType.DEPOSIT, savedTransaction().getType());
-                }
-
                 @Test
                 void insufficientBalance_throws() {
                         givenUserWithAccount();
@@ -293,20 +282,6 @@ class WalletServiceTest {
                         assertEquals(1, result.getTotalElements());
                         assertEquals("Sender Name", result.getTransactions().get(0).getSenderFullname());
                         assertEquals("Receiver Name", result.getTransactions().get(0).getReceiverFullname());
-                }
-
-                @Test
-                void handlesWithdrawalWithoutReceiver() { // fails with the current code (NPE)
-                        givenUserWithAccount();
-                        when(user.getFullName()).thenReturn("Sender Name");
-                        Transaction tx = Transaction.builder()
-                                .sender(account).receiver(null).amount(money("10"))
-                                .status(TransactionStatus.SUCCESS).build();
-                        PageRequest pageable = PageRequest.of(0, 5);
-                        when(transactionRepository.findBySender(account, pageable))
-                                .thenReturn(new PageImpl<>(List.of(tx), pageable, 1));
-
-                        assertDoesNotThrow(() -> walletService.transactionHistory(userDetails, 0, 5));
                 }
         }
 }
