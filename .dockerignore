@@ -1,0 +1,12 @@
+.git
+.github
+.idea
+.vscode
+.m2
+target
+HELP.md
+README.md
+.env
+.env.*
+docker-compose*.yml
+Dockerfile
