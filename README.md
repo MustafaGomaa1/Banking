@@ -30,7 +30,7 @@ A RESTful banking backend built with **Java** and **Spring Boot**. It covers use
 ## Project Structure
 
 ```
-src/main/java/com/example/tutorial
+src/main/java/com/example/bank
 ├── controller/   # Auth, Account and Wallet REST controllers
 ├── service/      # AuthService, WalletService, MailService
 ├── repository/   # Spring Data JPA repositories
